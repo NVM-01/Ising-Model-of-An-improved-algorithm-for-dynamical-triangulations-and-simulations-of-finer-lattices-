@@ -1,4 +1,3 @@
-"""Two experiments on a periodic square Ising lattice. Run: python ising.py"""
 from bisect import bisect_right
 from itertools import accumulate
 from math import exp, sqrt
@@ -7,15 +6,13 @@ from statistics import mean, median, stdev
 from time import perf_counter
 
 
-def neighbors(L):
-    """Site order is row by row. Neighbor order is right, down, left, up."""
+def neighbors(L):                                 #Site order is row by row. Neighbor order is right, down, left, up.
     return [(r*L + (c+1)%L, ((r+1)%L)*L + c,
              r*L + (c-1)%L, ((r-1)%L)*L + c)
             for r in range(L) for c in range(L)]
 
 
-def exact(T, gamma, target):
-    """Enumerate the 4x4 lattice, counting each bond once (right and down)."""
+def exact(T, gamma, target):                       #Enumerate the 4x4 lattice, counting each bond once (right and down).
     nb = neighbors(4)
     Z = energy_sum = mag_sum = 0.0
     for bits in range(1 << 16):
@@ -30,8 +27,7 @@ def exact(T, gamma, target):
     return energy_sum/(16*Z), mag_sum/(16*Z)
 
 
-class SumTree:
-    """Leaves hold site weights. Each parent holds the sum below it."""
+class SumTree:                                       #Leaves hold site weights. Each parent holds the sum below it."""
     def __init__(self, weights):
         self.base = 1 << (len(weights)-1).bit_length()
         self.nodes = [0.0] * (2*self.base)
@@ -58,8 +54,7 @@ class SumTree:
         return k-self.base
 
 
-def run(L, T, gamma, target, method, seed, burn, steps):
-    """Return pre-flip sums (w, w*e, w*|m|, e) and timed CPU seconds."""
+def run(L, T, gamma, target, method, seed, burn, steps):  #Return pre-flip sums (w, w*e, w*|m|, e) and timed CPU seconds."""
     rng = Random(seed)
     N = L*L
     nb = neighbors(L)
@@ -134,8 +129,7 @@ def run(L, T, gamma, target, method, seed, burn, steps):
     return (w_sum, we, wm, raw_e), perf_counter()-start
 
 
-def estimate(runs, column):
-    """Pooled weighted mean and delete-one-replica jackknife standard error."""
+def estimate(runs, column):                                #Pooled weighted mean and delete-one-replica jackknife standard error."""
     weight = sum(row[0] for row in runs)
     total = sum(row[column] for row in runs)
     leave_one = [(total-row[column])/(weight-row[0]) for row in runs]
